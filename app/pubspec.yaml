@@ -1,7 +1,7 @@
 name: cybersense
 description: "CyberSense: aprende a identificar riesgos digitales antes de que sea demasiado tarde."
 publish_to: 'none'
-version: 2.0.0+4
+version: 2.0.1+5
 
 environment:
   sdk: ^3.6.0
@@ -20,6 +20,19 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.3
+
+# Ícono de la app (escudo con candado). Para regenerarlo: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon.png
+  adaptive_icon_background: '#FFFFFF'
+  adaptive_icon_foreground: assets/android-icon-foreground.png
+  adaptive_icon_monochrome: assets/android-icon-monochrome.png
+  # Las imágenes ya traen su margen; sin margen extra el escudo conserva su tamaño.
+  adaptive_icon_foreground_inset: 0
+  min_sdk_android: 24
 
 flutter:
   uses-material-design: true
