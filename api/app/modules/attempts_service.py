@@ -82,6 +82,13 @@ def iniciar(usuario_id: int, escenario_id: int) -> dict:
         if not inicial:
             raise AppError.conflict('El escenario no tiene paso inicial')
 
+        diagnostico = conn.execute(
+            'SELECT estado FROM examenes_diagnostico WHERE usuario_id = %s', (usuario_id,)
+        ).fetchone()
+        if not diagnostico or diagnostico['estado'] != 'finalizado':
+            raise AppError(409, 'Antes de tu primera simulación completa el examen diagnóstico.',
+                           'DIAGNOSTICO_PENDIENTE')
+
         pendiente = _retroalimentacion_pendiente(conn, usuario_id)
         if pendiente:
             raise AppError(409, 'Antes de iniciar otro escenario, revisa y confirma la retroalimentación del anterior.',

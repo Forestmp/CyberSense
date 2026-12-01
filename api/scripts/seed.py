@@ -19,7 +19,7 @@ from app.config import settings
 from app.db import pool, query_one, transaction
 from app.errors import detalles_validacion
 from app.modules import scenarios_repo as repo
-from app.modules import scenarios_service
+from app.modules import ml, model_service, scenarios_service
 from app.modules.scenarios_schemas import EscenarioDoc
 from app.modules.scenarios_structure import validar_estructura
 from app.security import hash_password
@@ -125,11 +125,28 @@ def _seed_diagnostico(actualizar: bool):
     print(f'✔ Examen diagnóstico: {creadas} pregunta(s) creada(s), {actualizadas} actualizada(s)')
 
 
-def seed(actualizar: bool = False):
+def _seed_modelo():
+    """Versión inicial del modelo de regresión, entrenada con el dataset sintético del anexo 1."""
+    if not ml.disponible():
+        print('· Modelo de regresión omitido: scikit-learn no está disponible (se usará el baseline)')
+        return
+    with transaction() as conn:
+        r = model_service.entrenar_version_inicial(conn)
+    if r is None:
+        print('· El modelo de regresión ya tiene versiones')
+        return
+    c = r['comparacion']
+    print(f"✔ Modelo {r['version']['version']} · MAE {c['nueva']['mae']} (baseline {c['baseline']['mae']}) · "
+          f"{'activo' if r['activada'] else 'inactivo'}")
+
+
+def seed(actualizar: bool = False, con_modelo: bool = True):
     _seed_sql()
     admin_id = _seed_admin()
     _seed_escenarios(admin_id, actualizar)
     _seed_diagnostico(actualizar)
+    if con_modelo:
+        _seed_modelo()
 
 
 if __name__ == '__main__':

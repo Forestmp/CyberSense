@@ -46,18 +46,25 @@ class _ProgresoState extends State<Progreso> {
     final resumen = _m!['resumen'] as Json;
     final porTipo = (_m!['por_tipo'] as List).cast<Json>();
     final evolucion = (_m!['evolucion'] as List).cast<Json>();
+    final predicciones = (_m!['predicciones'] as List? ?? const []).cast<Json>();
 
-    if (numero(resumen['total_simulaciones']) == 0) {
+    if (numero(resumen['total_simulaciones']) == 0 && predicciones.isEmpty) {
       return Center(
         child: EstadoVacio(
           icono: Icons.bar_chart_outlined,
           titulo: 'Tu progreso aparecerá aquí',
-          mensaje: 'Completa tu primera simulación para ver tu desempeño por tipo de ataque.',
+          mensaje: 'Completa tu examen diagnóstico para ver en qué tipos de engaño necesitas practicar.',
           children: [
-            Boton('Iniciar simulación', icono: Icons.play_arrow, onPressed: () => context.go('/simulaciones')),
+            Boton('Ir al examen diagnóstico', icono: Icons.quiz_outlined, onPressed: () => context.push('/diagnostico')),
           ],
         ),
       );
+    }
+    if (numero(resumen['total_simulaciones']) == 0) {
+      return Pantalla(onRefresh: _cargar, children: [
+        _Predicciones(predicciones),
+        Boton('Iniciar simulación', icono: Icons.play_arrow, onPressed: () => context.go('/simulaciones')),
+      ]);
     }
 
     return Pantalla(
@@ -102,6 +109,8 @@ class _ProgresoState extends State<Progreso> {
           ], 12, vertical: false)),
         ),
 
+        if (predicciones.isNotEmpty) _Predicciones(predicciones),
+
         const TituloSeccion('Por tipo de ataque'),
         for (final t in porTipo) _TarjetaTipo(t),
 
@@ -141,6 +150,52 @@ class _ProgresoState extends State<Progreso> {
         ],
       ],
     );
+  }
+}
+
+/// Probabilidad de error estimada por subcategoría (RN-07), de mayor a menor.
+class _Predicciones extends StatelessWidget {
+  const _Predicciones(this.predicciones);
+  final List<Json> predicciones;
+
+  static const _visibles = 5;
+
+  Widget _fila(Json p) {
+    final prob = numero(p['probabilidad_error']) * 100;
+    final color = prob > 50 ? C.danger : prob >= 30 ? C.warning : C.success;
+    return Col(gap: 6, children: [
+      Row(children: [
+        Icon(tipoInfo(p['tipo']).icon, size: 16, color: C.textMuted),
+        const SizedBox(width: 8),
+        Expanded(child: Text('${p['subcategoria_nombre']}', style: T.body)),
+        Text('${prob.round()} %', style: T.bodyStrong),
+      ]),
+      BarraProgreso(valor: prob, color: color, alto: 6, etiqueta: 'Probabilidad de error en ${p['subcategoria_nombre']}'),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final version = predicciones.first['modelo_version'];
+    return Col(gap: 12, children: [
+      const TituloSeccion('Dónde necesitas practicar'),
+      Tarjeta(
+        child: Col(gap: 14, children: [
+          Text(
+              version != null
+                  ? 'Probabilidad de equivocarte en cada tipo de engaño, estimada por el modelo $version con tus resultados.'
+                  : 'Probabilidad de equivocarte en cada tipo de engaño, según tu último resultado en cada uno.',
+              style: T.small),
+          for (final p in predicciones.take(_visibles)) _fila(p),
+        ]),
+      ),
+      if (predicciones.length > _visibles)
+        Acordeon(
+          icono: Icons.list_alt,
+          titulo: 'Ver las ${predicciones.length} subcategorías',
+          children: [for (final p in predicciones.skip(_visibles)) _fila(p)],
+        ),
+    ]);
   }
 }
 

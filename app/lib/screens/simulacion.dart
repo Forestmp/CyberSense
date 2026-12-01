@@ -68,6 +68,8 @@ class _SimulacionState extends State<Simulacion> {
       if (e.code == 'RETROALIMENTACION_PENDIENTE' && pendiente != null && mounted) {
         context.pushReplacement('/retroalimentacion/$pendiente');
       }
+      // RN-22: antes de la primera simulación hay que completar el examen diagnóstico.
+      if (e.code == 'DIAGNOSTICO_PENDIENTE' && mounted) context.pushReplacement('/diagnostico');
     } finally {
       if (mounted) setState(() => _enviando = false);
     }

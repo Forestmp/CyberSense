@@ -1,20 +1,10 @@
 """Pruebas del examen diagnóstico (RF-22, RN-22) y de las predicciones que genera (RN-06, RN-07)."""
 from tests.conftest import auth
-
-
-def _responder_todo(client, token, elegir):
-    """Inicia el examen y responde cada pregunta con la opción que devuelve `elegir(opciones)`."""
-    estado = client.post('/api/diagnostic/start', headers=auth(token)).json()
-    while estado['pregunta']:
-        opcion = elegir(estado['pregunta']['opciones'])
-        r = client.post('/api/diagnostic/answers', json={'opcion_id': opcion['id']}, headers=auth(token))
-        assert r.status_code == 200, r.text
-        estado = r.json()
-    return estado
+from tests.conftest import responder_diagnostico as _responder_todo
 
 
 def test_estado_inicial_y_pregunta_sin_respuestas(client, registrar):
-    u = registrar()
+    u = registrar(diagnostico=False)
     assert client.get('/api/diagnostic', headers=auth(u['token'])).json() == {
         'examen': None, 'pregunta': None, 'resultado': None}
 
@@ -33,7 +23,7 @@ def test_estado_inicial_y_pregunta_sin_respuestas(client, registrar):
 
 
 def test_examen_completo_genera_predicciones(client, registrar):
-    u = registrar()
+    u = registrar(diagnostico=False)
     # Elige siempre la primera opción.
     final = _responder_todo(client, u['token'], lambda ops: ops[0])
     assert final['examen']['estado'] == 'finalizado'
@@ -58,7 +48,7 @@ def test_examen_completo_genera_predicciones(client, registrar):
 
 
 def test_solo_una_vez_y_respuestas_validas(client, registrar):
-    u = registrar()
+    u = registrar(diagnostico=False)
     t = u['token']
     r = client.post('/api/diagnostic/answers', json={'opcion_id': 1}, headers=auth(t))
     assert r.status_code == 409  # sin iniciar
@@ -76,7 +66,7 @@ def test_solo_una_vez_y_respuestas_validas(client, registrar):
 
 def test_simulacion_actualiza_la_prediccion(client, registrar):
     # RN-06: después de una simulación, la predicción de su subcategoría usa ese puntaje.
-    u = registrar()
+    u = registrar(diagnostico=False)
     _responder_todo(client, u['token'], lambda ops: ops[0])
     lista = client.get('/api/scenarios', headers=auth(u['token'])).json()['datos']
     e = next(x for x in lista if x['codigo'] == 'PH-001')

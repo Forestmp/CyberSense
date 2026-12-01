@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from app.config import settings
 from app.db import pool, query
 from app.errors import registrar_manejadores
-from app.modules import attempts, auth, diagnostic, scenarios, users
+from app.modules import attempts, auth, diagnostic, diagnostic_admin, model, scenarios, users
 
 logging.basicConfig(level=logging.INFO, format='%(levelname)s %(name)s: %(message)s')
 
@@ -73,4 +73,6 @@ app.include_router(users.router)
 app.include_router(scenarios.catalogos_router)
 app.include_router(scenarios.router)
 app.include_router(attempts.router)
+app.include_router(diagnostic_admin.router)
 app.include_router(diagnostic.router)
+app.include_router(model.router)

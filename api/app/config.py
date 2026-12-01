@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     ADMIN_NAME: str = 'Administrador'
     ADMIN_EMAIL: str | None = None
     ADMIN_PASSWORD: str | None = None
+    # RN-26: usuarios con al menos dos simulaciones terminadas necesarios para reentrenar el modelo
+    MIN_USUARIOS_REENTRENAMIENTO: int = Field(default=30, ge=1)
 
     @model_validator(mode='after')
     def _correo(self):

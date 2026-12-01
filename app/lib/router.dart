@@ -5,6 +5,7 @@ import 'screens/acceso.dart';
 import 'screens/admin/escenario_detalle.dart';
 import 'screens/admin/escenario_editor.dart';
 import 'screens/admin/escenarios.dart';
+import 'screens/admin/modelo.dart';
 import 'screens/admin/usuario_form.dart';
 import 'screens/admin/usuarios.dart';
 import 'screens/aprender.dart';
@@ -92,6 +93,7 @@ GoRouter crearRouter(Auth auth) {
           parentNavigatorKey: _raiz,
           builder: (_, s) => EditorEscenario(escenarioId: id(s))),
       apilada('/admin/usuarios', 'Administrar usuarios', (_) => const AdminUsuarios()),
+      apilada('/admin/modelo', 'Modelo de regresión', (_) => const AdminModelo()),
       GoRoute(
           path: '/admin/usuarios/:id',
           parentNavigatorKey: _raiz,

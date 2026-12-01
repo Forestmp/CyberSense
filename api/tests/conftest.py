@@ -37,17 +37,32 @@ def client():
 
     with TestClient(app) as c:  # abre el pool (lifespan)
         migrate(reset_first=True)
-        seed()
+        # Sin entrenar el modelo inicial (tarda): las pruebas usan el baseline salvo test_modelo.py.
+        seed(con_modelo=False)
         yield c
 
 
 _contador = 0
 
 
+def responder_diagnostico(client, token, elegir=lambda opciones: opciones[0]) -> dict:
+    """Inicia el examen diagnóstico y responde cada pregunta con la opción que devuelve `elegir`."""
+    estado = client.post('/api/diagnostic/start', headers=auth(token)).json()
+    while estado['pregunta']:
+        opcion = elegir(estado['pregunta']['opciones'])
+        r = client.post('/api/diagnostic/answers', json={'opcion_id': opcion['id']}, headers=auth(token))
+        assert r.status_code == 200, r.text
+        estado = r.json()
+    return estado
+
+
 @pytest.fixture
 def registrar(client):
-    """Registra un usuario nuevo con correo único y devuelve {token, usuario, password}."""
-    def _registrar(**datos):
+    """
+    Registra un usuario nuevo con correo único y devuelve {token, usuario, password}.
+    Por omisión también completa el examen diagnóstico, que RN-22 exige antes de simular.
+    """
+    def _registrar(diagnostico: bool = True, **datos):
         global _contador
         _contador += 1
         password = datos.get('password', 'Segura123')
@@ -60,6 +75,8 @@ def registrar(client):
             'mayor_de_edad': True,
         })
         assert res.status_code == 201, res.text
+        if diagnostico:
+            responder_diagnostico(client, res.json()['token'])
         return {**res.json(), 'password': password}
     return _registrar
 
