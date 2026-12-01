@@ -1,6 +1,6 @@
-# Compila el APK de depuración de la app Flutter (app/) en los servidores de GitHub.
+# Compila el APK de la app Flutter (app/) en los servidores de GitHub.
 # Se ejecuta al subir cambios de app/ a la rama flutter-fastapi, o a mano desde
-# la pestaña Actions («Run workflow»), donde se puede indicar la URL de la API.
+# la pestaña Actions («Run workflow»), donde se puede indicar otra URL de la API.
 # El APK queda como artefacto descargable del run (cybersense-apk).
 name: APK de la app
 
@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       api_url:
-        description: 'URL de la API (por ejemplo http://192.168.100.26:8000 para la API en tu computadora)'
+        description: 'URL de la API (HTTPS)'
         required: true
-        default: 'http://192.168.100.26:8000'
+        default: 'https://cybersense-fastapi.onrender.com'
 
 jobs:
   apk:
@@ -38,11 +38,11 @@ jobs:
 
       - run: flutter test
 
-      # Depuración: admite HTTP sin cifrar para hablar con la API local por la red Wi-Fi.
-      - run: flutter build apk --debug --dart-define=API_URL=${{ inputs.api_url || 'http://192.168.100.26:8000' }}
+      # Release: solo HTTPS, apunta a la API en Render.
+      - run: flutter build apk --release --dart-define=API_URL=${{ inputs.api_url || 'https://cybersense-fastapi.onrender.com' }}
 
       - uses: actions/upload-artifact@v4
         with:
           name: cybersense-apk
-          path: app/build/app/outputs/flutter-apk/app-debug.apk
-          retention-days: 14
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
