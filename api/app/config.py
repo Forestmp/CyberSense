@@ -7,7 +7,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file='.env', env_file_encoding='utf-8', extra='ignore')
+    # str_strip_whitespace: un valor pegado en el panel de Render con un salto de
+    # línea al final («postgres⏎») no debe romper la conexión.
+    model_config = SettingsConfigDict(env_file='.env', env_file_encoding='utf-8', extra='ignore',
+                                      str_strip_whitespace=True)
 
     ENV: Literal['development', 'test', 'production'] = 'development'
     CORS_ORIGINS: str = ''
