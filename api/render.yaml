@@ -1,5 +1,5 @@
 # Despliegue de la API de CyberSense (FastAPI) en Render (Blueprint).
-# Render > New > Blueprint > repositorio Forestmp/CyberSense, rama flutter-fastapi, ruta api/render.yaml.
+# Render > New > Blueprint > repositorio Forestmp/CyberSense, rama main, ruta api/render.yaml.
 # La base de datos sigue en Supabase; aquí solo corre la API.
 services:
   - type: web

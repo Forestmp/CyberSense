@@ -5,11 +5,7 @@ node_modules/
 coverage/
 .tmp/
 *.log
-.expo/
-dist/
-web-build/
 .DS_Store
-!mobile/.env.production
 
 # API (Python)
 __pycache__/
