@@ -6,6 +6,7 @@ import '../api/client.dart';
 import '../state/auth.dart';
 import '../theme.dart';
 import '../util/etiquetas.dart';
+import '../widgets/aviso_privacidad.dart';
 import '../widgets/avisos.dart';
 import '../widgets/ui.dart';
 
@@ -50,6 +51,8 @@ class Perfil extends StatelessWidget {
           _Dato(Icons.person_outline, 'Nombre', auth.nombre),
           _Dato(Icons.mail_outline, 'Correo electrónico', '${u['correo']}'),
           _Dato(Icons.calendar_today_outlined, 'Fecha de registro', fecha(u['fecha_registro'])),
+          if (u['fecha_aceptacion_aviso'] != null)
+            _Dato(Icons.privacy_tip_outlined, 'Aceptaste el aviso de privacidad', fecha(u['fecha_aceptacion_aviso'])),
         ]),
       ),
       const TituloSeccion('Cuenta'),
@@ -57,10 +60,14 @@ class Perfil extends StatelessWidget {
       _Opcion(Icons.lock_outline, 'Cambiar contraseña',
           () => showDialog(context: context, builder: (_) => const _CambiarPassword())),
       _Opcion(Icons.menu_book_outlined, 'Aprender', () => context.push('/aprender')),
+      // RF-21: el aviso de privacidad también se consulta desde el perfil.
+      _Opcion(Icons.privacy_tip_outlined, 'Aviso de privacidad', () => verAvisoPrivacidad(context)),
       if (auth.esAdmin) ...[
         const TituloSeccion('Administración'),
         _Opcion(Icons.layers_outlined, 'Administrar escenarios', () => context.push('/admin/escenarios')),
+        _Opcion(Icons.quiz_outlined, 'Administrar examen diagnóstico', () => context.push('/admin/diagnostico')),
         _Opcion(Icons.people_outline, 'Administrar usuarios', () => context.push('/admin/usuarios')),
+        _Opcion(Icons.model_training, 'Modelo de regresión', () => context.push('/admin/modelo')),
       ],
       Padding(
         padding: const EdgeInsets.only(top: 8),

@@ -44,11 +44,6 @@ const formatos = <String, Formato>{
     CampoFormato('mensaje', 'Texto de la página', TipoCampo.multilinea),
     CampoFormato('campos', 'Campos del formulario (separados por comas)', TipoCampo.lista),
   ]),
-  'llamada': Formato('Llamada', [
-    CampoFormato('llamante', 'Quién dice llamar'),
-    CampoFormato('numero', 'Número mostrado'),
-    CampoFormato('transcripcion', 'Lo que dice la persona', TipoCampo.multilinea),
-  ]),
   'detalle_remitente': Formato('Detalle remitente', [
     CampoFormato('remitente_nombre', 'Nombre visible'),
     CampoFormato('remitente_correo', 'Correo real'),

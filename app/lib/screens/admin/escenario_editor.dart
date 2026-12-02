@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../../api/client.dart';
 import '../../theme.dart';
 import '../../util/etiquetas.dart';
-import '../../util/formatos.dart';
 import '../../widgets/avisos.dart';
+import '../../widgets/editor_contenido.dart';
 import '../../widgets/ui.dart';
 
 /*
@@ -58,9 +58,7 @@ Json _aEstado(Json e) => {
         for (final p in (e['pasos'] as List).cast<Json>())
           {
             '_k': _k(), 'clave': p['clave'], 'titulo': p['titulo'], 'pregunta': p['pregunta'], 'es_inicial': p['es_inicial'],
-            'contenido': <String, dynamic>{
-              for (final c in (p['contenido'] as Json).entries) c.key: c.value is List ? (c.value as List).join(', ') : c.value,
-            },
+            'contenido': contenidoParaEditar(p['contenido'] as Json),
             'opciones': [
               for (final o in (p['opciones'] as List).cast<Json>())
                 {
@@ -110,20 +108,7 @@ List<String> _lista(Object? v) => '${v ?? ''}'.split(',').map((x) => x.trim()).w
       for (final p in (d['pasos'] as List).cast<Json>())
         {
           'clave': p['clave'], 'titulo': p['titulo'], 'pregunta': p['pregunta'], 'es_inicial': p['es_inicial'],
-          'contenido': () {
-            final c = p['contenido'] as Json;
-            final contenido = <String, dynamic>{'formato': c['formato']};
-            for (final campo in formatos[c['formato']]?.campos ?? const <CampoFormato>[]) {
-              final v = c[campo.clave];
-              if (campo.tipo == TipoCampo.booleano) {
-                if (v is bool) contenido[campo.clave] = v;
-                continue;
-              }
-              if (v == null || '$v'.trim().isEmpty) continue;
-              contenido[campo.clave] = campo.tipo == TipoCampo.lista ? _lista(v) : '$v';
-            }
-            return contenido;
-          }(),
+          'contenido': contenidoParaApi(p['contenido'] as Json),
           'opciones': [
             for (final o in (p['opciones'] as List).cast<Json>())
               {
@@ -485,7 +470,6 @@ class _EditorEscenarioState extends State<EditorEscenario> {
 
   Widget _tarjetaPaso(int pi, Json p) {
     final contenido = p['contenido'] as Json;
-    final formato = formatos['${contenido['formato']}'] ?? formatos['texto']!;
     final opciones = _opcionesDe(p);
     return Tarjeta(
       key: ValueKey(p['_k']),
@@ -511,29 +495,7 @@ class _EditorEscenarioState extends State<EditorEscenario> {
             mayusculas: TextCapitalization.none,
             onChanged: (v) => _renombrarPaso(p, v)),
         Campo(etiqueta: 'Título', valor: '${p['titulo']}', onChanged: (v) => _upd((_) => p['titulo'] = v)),
-        Segmentado<String>(
-          etiqueta: 'Formato del contenido',
-          valor: '${contenido['formato']}',
-          opciones: [for (final f in formatos.entries) (f.key, f.value.label)],
-          onChanged: (v) => _upd((_) => contenido['formato'] = v),
-        ),
-        for (final campo in formato.campos)
-          campo.tipo == TipoCampo.booleano
-              ? Segmentado<bool?>(
-                  key: ValueKey('${p['_k']}_${campo.clave}'),
-                  etiqueta: campo.label,
-                  valor: contenido[campo.clave] as bool?,
-                  opciones: const [(true, 'Sí'), (false, 'No')],
-                  onChanged: (v) => _upd((_) => contenido[campo.clave] = v),
-                )
-              : Campo(
-                  key: ValueKey('${p['_k']}_${campo.clave}'),
-                  etiqueta: campo.label,
-                  multilinea: campo.tipo == TipoCampo.multilinea,
-                  mayusculas: TextCapitalization.none,
-                  valor: '${contenido[campo.clave] ?? ''}',
-                  onChanged: (v) => _upd((_) => contenido[campo.clave] = v),
-                ),
+        EditorContenido(contenido: contenido, prefijo: '${p['_k']}', cambiar: (f) => _upd((_) => f())),
         Campo(etiqueta: 'Pregunta', valor: '${p['pregunta']}', onChanged: (v) => _upd((_) => p['pregunta'] = v)),
         for (final (oi, o) in opciones.indexed) _bloqueOpcion(p, oi, o),
         Boton('+ Opción',

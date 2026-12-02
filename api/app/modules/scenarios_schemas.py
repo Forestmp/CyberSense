@@ -5,7 +5,8 @@ from typing import Annotated, Literal, Union
 from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, field_validator
 
 TIPOS_ACCION = ['segura', 'neutral', 'mejorable', 'riesgosa', 'critica']
-FORMATOS = ['correo', 'sms', 'sitio_web', 'llamada', 'mensaje_chat', 'detalle_remitente', 'detalle_url', 'texto']
+# Sin llamadas: el sistema solo simula phishing (correo) y smishing (SMS y mensajería).
+FORMATOS = ['correo', 'sms', 'mensaje_chat', 'sitio_web', 'detalle_remitente', 'detalle_url', 'texto']
 ESTADOS = ['borrador', 'activo', 'inactivo']
 
 TipoAccion = Literal['segura', 'neutral', 'mejorable', 'riesgosa', 'critica']

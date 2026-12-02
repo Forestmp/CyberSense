@@ -6,16 +6,17 @@ import '../widgets/comunes.dart';
 import '../widgets/ui.dart';
 
 /*
- * Contenido educativo de referencia. No existe todavía un endpoint de
- * contenidos, así que se mantiene estático en la app.
+ * Contenido educativo de referencia, estático en la app. Las modalidades
+ * corresponden a las 15 subcategorías del sistema.
  */
 class _Tema {
-  const _Tema(this.icono, this.titulo, this.resumen, this.senales, this.hacer);
+  const _Tema(this.icono, this.titulo, this.resumen, this.senales, this.hacer, [this.modalidades = const []]);
   final IconData icono;
   final String titulo;
   final String resumen;
   final List<String> senales;
   final List<String> hacer;
+  final List<String> modalidades;
 }
 
 const _temas = [
@@ -34,6 +35,14 @@ const _temas = [
       'Reporta el correo como phishing.',
       'Ante la duda, llama al número oficial de la institución.',
     ],
+    [
+      'Alertas de seguridad de TI',
+      'Colaboración en la nube (documentos compartidos)',
+      'Cobros para cancelación',
+      'Citación judicial, multa o derechos de autor',
+      'Formularios de RH o encuestas que piden credenciales',
+      'Correo corporativo comprometido (BEC)',
+    ],
   ),
   _Tema(
     Icons.sms_outlined,
@@ -50,11 +59,23 @@ const _temas = [
       'Verifica en el sitio oficial de la paquetería o del banco.',
       'Bloquea y reporta el número.',
     ],
+    [
+      'Suplantación de empresa',
+      'Suplantación de persona conocida',
+      'Premio falso',
+      'Multa o notificación gubernamental',
+      'Número equivocado',
+      'Oferta de trabajo',
+      'Cargo de tienda erróneo',
+      'Resultados de laboratorio falsos',
+      'Agotamiento de servicios',
+    ],
   ),
   _Tema(
     Icons.person_off_outlined,
-    'Suplantación de identidad',
-    'Alguien se hace pasar por una persona o institución de confianza: familiar, jefe, soporte técnico o banco.',
+    'Técnica común: suplantación de identidad',
+    'No es un tipo de ataque aparte: aparece tanto en el phishing como en el smishing. El atacante se hace pasar por '
+        'una persona o institución de confianza: familiar, jefe, soporte técnico o banco.',
     [
       'Cambios repentinos de número o de cuenta («perdí mi celular, este es mi nuevo número»).',
       'Peticiones urgentes de dinero o de códigos de verificación.',
@@ -65,6 +86,21 @@ const _temas = [
       'Confirma por otro canal (llama al número que ya tenías).',
       'Nunca compartas códigos de verificación.',
       'Haz una pregunta que solo la persona real sabría.',
+    ],
+  ),
+  _Tema(
+    Icons.phone_in_talk_outlined,
+    'Vishing (llamadas)',
+    'Engaños por llamada telefónica. CyberSense no los simula, pero conviene reconocerlos: suelen combinarse con un '
+        'SMS o un correo previo.',
+    [
+      'Dicen llamar de tu banco, de soporte técnico o de una dependencia de gobierno.',
+      'Te piden el código que te llegó por SMS «para cancelar un cargo».',
+      'Presionan para que no cuelgues ni consultes a nadie.',
+    ],
+    [
+      'Cuelga y llama tú al número oficial que aparece en tu tarjeta o en el sitio oficial.',
+      'Nunca dictes códigos, NIP ni contraseñas por teléfono.',
     ],
   ),
 ];
@@ -120,6 +156,10 @@ class Aprender extends StatelessWidget {
           abiertoInicial: i == 0,
           children: [
             Text(t.resumen, style: T.body),
+            if (t.modalidades.isNotEmpty) ...[
+              Text('MODALIDADES QUE PRACTICAS EN CYBERSENSE', style: T.overline),
+              for (final m in t.modalidades) _punto(Icons.label_outline, C.primary, m),
+            ],
             Text('SEÑALES DE ALERTA', style: T.overline),
             for (final s in t.senales) _punto(Icons.flag, C.warningText, s),
             Text('QUÉ HACER', style: T.overline),

@@ -136,10 +136,12 @@ class _AdminUsuariosState extends State<AdminUsuarios> {
             child: Col(gap: 12, children: [
               Col(gap: 4, children: [
                 Row(children: [
-                  Expanded(child: Text('${u['nombre']}', style: T.h3, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  Expanded(
+                      child: Text(u['fecha_anonimizacion'] != null ? 'Cuenta anonimizada' : '${u['nombre']}',
+                          style: T.h3, maxLines: 1, overflow: TextOverflow.ellipsis)),
                   Text('#${u['id']}', style: T.small),
                 ]),
-                Text('${u['correo']}', style: T.small, maxLines: 1, overflow: TextOverflow.ellipsis),
+                if (u['correo'] != null) Text('${u['correo']}', style: T.small, maxLines: 1, overflow: TextOverflow.ellipsis),
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [

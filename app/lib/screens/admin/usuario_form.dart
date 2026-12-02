@@ -46,8 +46,8 @@ class _FormularioUsuarioState extends State<FormularioUsuario> {
       setState(() {
         _original = u;
         _form
-          ..['nombre'] = '${u['nombre']}'
-          ..['correo'] = '${u['correo']}'
+          ..['nombre'] = '${u['nombre'] ?? ''}'
+          ..['correo'] = '${u['correo'] ?? ''}'
           ..['rol'] = '${u['rol']}'
           ..['estado'] = u['estado'] == 'eliminada' ? 'activa' : '${u['estado']}';
       });
@@ -132,6 +132,26 @@ class _FormularioUsuarioState extends State<FormularioUsuario> {
     }
   }
 
+  /// RN-24: atiende una solicitud de cancelación de datos personales. Es irreversible.
+  Future<void> _anonimizar() async {
+    if (!await confirmar(context,
+        titulo: 'Anonimizar cuenta',
+        mensaje: 'Se borrarán el nombre y el correo de ${_original!['nombre']} y la cuenta quedará eliminada sin '
+            'posibilidad de restaurarla. Sus resultados se conservan sin datos que lo identifiquen. '
+            'Úsalo solo cuando el titular solicite la cancelación de sus datos.',
+        textoConfirmar: 'Anonimizar',
+        peligro: true)) {
+      return;
+    }
+    try {
+      await Api.post('/users/${widget.usuarioId}/anonymize');
+      avisoExito('Cuenta anonimizada');
+      if (mounted) context.pop();
+    } on ApiError catch (e) {
+      setState(() => _error = e.message);
+    }
+  }
+
   void _set(String campo, String valor) => setState(() => _form[campo] = valor);
 
   @override
@@ -150,6 +170,24 @@ class _FormularioUsuarioState extends State<FormularioUsuario> {
     final o = _original;
     final eliminado = o?['estado'] == 'eliminada';
     final f = _form;
+
+    // Una cuenta anonimizada ya no tiene datos personales ni puede restaurarse (RN-24, RN-32).
+    if (o != null && o['fecha_anonimizacion'] != null) {
+      return Pantalla(children: [
+        Tarjeta(
+          child: Col(gap: 6, children: [
+            Row(children: [
+              Text('ID #${o['id']}', style: T.small),
+              const SizedBox(width: 8),
+              const Insignia('Anonimizada', icono: Icons.no_accounts_outlined),
+            ]),
+            Text('Anonimizada el ${fechaHora(o['fecha_anonimizacion'])}.', style: T.small),
+            Text('Sus resultados se conservan sin nombre ni correo. La cuenta no puede restaurarse ni editarse.',
+                style: T.body),
+          ]),
+        ),
+      ]);
+    }
 
     return Pantalla(children: [
       if (o != null)
@@ -201,6 +239,9 @@ class _FormularioUsuarioState extends State<FormularioUsuario> {
           cargando: _guardando, onPressed: _guardar),
       if (!_esNuevo && !eliminado && !_esPropio)
         Boton('Eliminar usuario', variante: VarianteBoton.danger, onPressed: _eliminar),
+      if (!_esNuevo && !_esPropio)
+        Boton('Anonimizar cuenta (cancelación de datos)',
+            icono: Icons.no_accounts_outlined, variante: VarianteBoton.ghost, onPressed: _anonimizar),
     ]);
   }
 }

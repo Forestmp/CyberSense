@@ -219,6 +219,7 @@ class _InicioState extends State<Inicio> {
           const TituloSeccion('Administración'),
           _Cuadricula([
             _Acceso(Icons.layers_outlined, 'Escenarios', 'Crear, editar y desactivar', () => _abrir('/admin/escenarios')),
+            _Acceso(Icons.quiz_outlined, 'Examen', 'Preguntas del examen diagnóstico', () => _abrir('/admin/diagnostico')),
             _Acceso(Icons.people_outline, 'Usuarios', 'Cuentas y roles', () => _abrir('/admin/usuarios')),
             _Acceso(Icons.model_training, 'Modelo', 'Versión activa y reentrenamiento', () => _abrir('/admin/modelo')),
           ]),

@@ -19,7 +19,6 @@ class ContenidoSimulado extends StatelessWidget {
       'correo' => _Correo(c),
       'sms' || 'mensaje_chat' => _Sms(c),
       'sitio_web' => _SitioWeb(c),
-      'llamada' => _Llamada(c),
       'detalle_remitente' => _Detalle(c, [
           ('Nombre visible', c['remitente_nombre']),
           ('Dirección de correo', c['remitente_correo']),
@@ -85,14 +84,13 @@ class _BotonFalso extends StatelessWidget {
 }
 
 class _Avatar extends StatelessWidget {
-  const _Avatar(this.texto, {this.tamano = 40});
+  const _Avatar(this.texto);
   final String texto;
-  final double tamano;
 
   @override
   Widget build(BuildContext context) => Container(
-        width: tamano,
-        height: tamano,
+        width: 40,
+        height: 40,
         alignment: Alignment.center,
         decoration: const BoxDecoration(color: C.primarySoft, shape: BoxShape.circle),
         child: Text(texto, style: inter(size: 18, weight: FontWeight.w700, color: C.navy)),
@@ -227,22 +225,6 @@ class _SitioWeb extends StatelessWidget {
       ]),
     );
   }
-}
-
-class _Llamada extends StatelessWidget {
-  const _Llamada(this.c);
-  final Json c;
-
-  @override
-  Widget build(BuildContext context) => _Marco(
-        child: Col(gap: 8, cross: CrossAxisAlignment.center, children: [
-          const _Avatar('☎', tamano: 56),
-          Text(_s(c['llamante']) ?? '', style: _negrita),
-          if (_s(c['numero']) != null) Text('${c['numero']}', style: _tenue),
-          if (_s(c['transcripcion']) != null)
-            Text('“${c['transcripcion']}”', style: _cuerpo.copyWith(fontStyle: FontStyle.italic), textAlign: TextAlign.center),
-        ]),
-      );
 }
 
 class _Detalle extends StatelessWidget {

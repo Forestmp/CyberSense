@@ -66,7 +66,7 @@ class _HistorialState extends State<Historial> {
       gap: 12,
       children: [
         Segmentado<String>(
-          opciones: const [('', 'Todos'), ('phishing', 'Phishing'), ('smishing', 'Smishing'), ('suplantacion_identidad', 'Suplantación')],
+          opciones: const [('', 'Todos'), ('phishing', 'Phishing'), ('smishing', 'Smishing')],
           valor: _tipo,
           onChanged: (v) {
             setState(() => _tipo = v);

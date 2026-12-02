@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'screens/acceso.dart';
+import 'screens/admin/diagnostico.dart';
 import 'screens/admin/escenario_detalle.dart';
 import 'screens/admin/escenario_editor.dart';
 import 'screens/admin/escenarios.dart';
@@ -96,6 +97,13 @@ GoRouter crearRouter(Auth auth) {
           builder: (_, s) => EditorEscenario(escenarioId: id(s))),
       apilada('/admin/usuarios', 'Administrar usuarios', (_) => const AdminUsuarios()),
       apilada('/admin/modelo', 'Modelo de regresión', (_) => const AdminModelo()),
+      apilada('/admin/diagnostico', 'Examen diagnóstico', (_) => const AdminDiagnostico()),
+      GoRoute(path: '/admin/diagnostico/nueva', parentNavigatorKey: _raiz, builder: (_, __) => const EditorPregunta()),
+      GoRoute(path: '/admin/diagnostico/:id', parentNavigatorKey: _raiz, builder: (_, s) => VerPregunta(preguntaId: id(s))),
+      GoRoute(
+          path: '/admin/diagnostico/:id/editar',
+          parentNavigatorKey: _raiz,
+          builder: (_, s) => EditorPregunta(preguntaId: id(s))),
       GoRoute(
           path: '/admin/usuarios/:id',
           parentNavigatorKey: _raiz,
