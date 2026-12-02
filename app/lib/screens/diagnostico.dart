@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../api/client.dart';
+import '../state/auth.dart';
 import '../theme.dart';
 import '../util/etiquetas.dart';
 import '../widgets/avisos.dart';
@@ -43,9 +45,15 @@ class _DiagnosticoState extends State<Diagnostico> {
     try {
       final r = await Api.get('/diagnostic') as Json;
       if (mounted) setState(() => _estado = r);
+      _siTermino();
     } on ApiError catch (e) {
       if (mounted) setState(() => _error = e.message);
     }
+  }
+
+  /// Con el resultado listo, la app deja de exigir el examen (RN-22).
+  void _siTermino() {
+    if (mounted && _estado?['resultado'] != null) context.read<Auth>().marcarDiagnosticoCompleto();
   }
 
   Future<void> _enviar(Future<dynamic> Function() peticion) async {
@@ -56,6 +64,7 @@ class _DiagnosticoState extends State<Diagnostico> {
         _estado = r;
         _seleccion = null;
       });
+      _siTermino();
       if (_scroll.hasClients) _scroll.jumpTo(0);
     } on ApiError catch (e) {
       avisoError(e.message);
@@ -69,8 +78,21 @@ class _DiagnosticoState extends State<Diagnostico> {
     final examen = _estado?['examen'] as Json?;
     final enCurso = _estado?['pregunta'] != null;
     final titulo = enCurso ? 'Pregunta ${examen!['respondidas'] + 1} de ${examen['total']}' : 'Examen diagnóstico';
+    final obligatorio = context.watch<Auth>().diagnosticoPendiente;
     return Scaffold(
-      appBar: AppBar(title: Text(titulo)),
+      appBar: AppBar(
+        title: Text(titulo),
+        automaticallyImplyLeading: !obligatorio,
+        actions: [
+          // Mientras el examen es obligatorio no hay pantalla a la cual volver; se permite salir de la cuenta.
+          if (obligatorio)
+            IconButton(
+              tooltip: 'Cerrar sesión',
+              icon: const Icon(Icons.logout),
+              onPressed: () => context.read<Auth>().cerrarSesion(),
+            ),
+        ],
+      ),
       body: SafeArea(top: false, child: _cuerpo()),
     );
   }
@@ -94,14 +116,23 @@ class _DiagnosticoState extends State<Diagnostico> {
     );
   }
 
-  List<Widget> _introduccion() => [
+  List<Widget> _introduccion() {
+    final auth = context.read<Auth>();
+    final nombre = auth.nombre.split(' ').first;
+    return [
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Col(gap: 12, cross: CrossAxisAlignment.center, children: [
             const IconoCaja(Icons.quiz_outlined, tamano: 64, radio: 20),
-            Text('Examen diagnóstico', style: T.h1, textAlign: TextAlign.center),
-            Text('Descubre qué tipos de engaño se te dificultan más para que CyberSense te recomiende qué practicar.',
-                style: T.body.copyWith(color: C.textMuted), textAlign: TextAlign.center),
+            Text(auth.diagnosticoPendiente ? '¡Bienvenido, $nombre!' : 'Examen diagnóstico',
+                style: T.h1, textAlign: TextAlign.center),
+            Text(
+                auth.diagnosticoPendiente
+                    ? 'Antes de tu primera simulación, responde el examen diagnóstico. Así CyberSense sabrá qué tipos de '
+                        'engaño se te dificultan más y te recomendará qué practicar.'
+                    : 'Descubre qué tipos de engaño se te dificultan más para que CyberSense te recomiende qué practicar.',
+                style: T.body.copyWith(color: C.textMuted),
+                textAlign: TextAlign.center),
           ]),
         ),
         Tarjeta(
@@ -128,6 +159,7 @@ class _DiagnosticoState extends State<Diagnostico> {
             cargando: _enviando,
             onPressed: () => _enviar(() => Api.post('/diagnostic/start'))),
       ];
+  }
 
   List<Widget> _pregunta(Json examen, Json pregunta) {
     final opciones = (pregunta['opciones'] as List).cast<Json>();

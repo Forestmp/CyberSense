@@ -1,7 +1,7 @@
 name: cybersense
 description: "CyberSense: aprende a identificar riesgos digitales antes de que sea demasiado tarde."
 publish_to: 'none'
-version: 2.0.1+5
+version: 2.0.2+6
 
 environment:
   sdk: ^3.6.0

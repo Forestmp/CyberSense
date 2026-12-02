@@ -16,6 +16,10 @@ class Auth extends ChangeNotifier {
   Json? usuario;
   bool cargando = true;
 
+  /// RN-22: el usuario aún no termina el examen diagnóstico; la app se lo muestra
+  /// en lugar del inicio hasta que lo complete (CU-05, 5a). No aplica al administrador.
+  bool diagnosticoPendiente = false;
+
   bool get esAdmin => usuario?['rol'] == 'administrador';
 
   /// Cuentas creadas por un administrador: el titular debe aceptar el aviso de privacidad (RN-23).
@@ -30,6 +34,7 @@ class Auth extends ChangeNotifier {
       if (token != null) {
         Api.token = token;
         usuario = (await Api.get('/auth/me'))['usuario'] as Json;
+        await _revisarDiagnostico();
       }
     } catch (_) {
       await _limpiar();
@@ -39,10 +44,30 @@ class Auth extends ChangeNotifier {
     }
   }
 
+  /// Consulta si falta el examen diagnóstico. Se hace antes de avisar a la app,
+  /// para que no alcance a mostrarse el inicio un instante antes del examen.
+  Future<void> _revisarDiagnostico() async {
+    diagnosticoPendiente = false;
+    if (usuario == null || esAdmin || avisoPendiente) return;
+    try {
+      final examen = (await Api.get('/diagnostic'))['examen'] as Json?;
+      diagnosticoPendiente = examen == null || examen['estado'] != 'finalizado';
+    } on ApiError {
+      // Si no se pudo consultar, no se bloquea la app; la API vuelve a exigirlo al simular.
+    }
+  }
+
   Future<void> _abrir(dynamic r) async {
     Api.token = r['token'] as String;
     await _storage.write(key: _tokenKey, value: Api.token);
     usuario = r['usuario'] as Json;
+    await _revisarDiagnostico();
+    notifyListeners();
+  }
+
+  void marcarDiagnosticoCompleto() {
+    if (!diagnosticoPendiente) return;
+    diagnosticoPendiente = false;
     notifyListeners();
   }
 
@@ -68,7 +93,9 @@ class Auth extends ChangeNotifier {
 
   Future<void> aceptarAviso() async {
     final r = await Api.post('/auth/accept-privacy', {'acepta_aviso_privacidad': true, 'mayor_de_edad': true});
-    actualizarUsuario(r['usuario'] as Json);
+    usuario = r['usuario'] as Json;
+    await _revisarDiagnostico();
+    notifyListeners();
   }
 
   void actualizarUsuario(Json u) {
@@ -78,6 +105,7 @@ class Auth extends ChangeNotifier {
 
   Future<void> cerrarSesion() async {
     await _limpiar();
+    diagnosticoPendiente = false;
     notifyListeners();
   }
 }

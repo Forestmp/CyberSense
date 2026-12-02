@@ -56,6 +56,8 @@ GoRouter crearRouter(Auth auth) {
       if (auth.usuario == null) return publica ? null : '/bienvenida';
       // RN-23: sin aceptar el aviso de privacidad solo se muestra la pantalla para aceptarlo.
       if (auth.avisoPendiente) return ruta == '/aviso' ? null : '/aviso';
+      // RN-22: al registrarse (o mientras no lo termine) el usuario va directo al examen diagnóstico.
+      if (auth.diagnosticoPendiente) return ruta == '/diagnostico' ? null : '/diagnostico';
       if (publica || ruta == '/cargando' || ruta == '/aviso') return '/';
       if (ruta.startsWith('/admin') && !auth.esAdmin) return '/';
       return null;
